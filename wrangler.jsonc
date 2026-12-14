@@ -1,11 +1,20 @@
-// Статичний сайт на Cloudflare (Workers Static Assets). Збірка: npm run build → dist/.
-// Форма «Долучитися» (functions/api/join.ts) підключається окремо, коли будуть KV, бот, таблиця і пошта; див. README.
+// Сайт kamelchuk.org.ua на Cloudflare Workers: статичні файли Astro (dist/) + Worker worker/index.ts
+// (форма «Долучитися» POST /api/join, http → https, заголовки безпеки). Збірка: npm run build → dist/.
+// Секрети й змінні — лише в Cloudflare → Worker → Settings → Variables and Secrets (див. README).
 {
   "name": "kamelchuk-org-ua",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "build": { "command": "npm run build" },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  // Змінні, додані в дашборді, не стираються при деплої.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+  // KV для заявок: створіть namespace JOINS у дашборді й розкоментуйте з його id.
+  // ,"kv_namespaces": [{ "binding": "JOINS", "id": "<id з дашборду>" }]
 }

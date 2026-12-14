@@ -1,5 +1,6 @@
 ---
-// Форма «Долучитися» (бриф, розділ 4). Надсилає на /api/join (functions/api/join.ts).
+// Форма «Долучитися» (бриф, розділ 4). Надсилає на /api/join (worker/join.ts).
+// Захист від спаму: приховане поле website (honeypot), час заповнення started, Cloudflare Turnstile (ключ з GET /api/join).
 import type { Lang } from '../data/site';
 import { regions, statuses, pillars, directions, contacts } from '../data/site';
 import { href } from '../i18n';
@@ -32,6 +33,9 @@ const L = uk
   </div>
   <div class="field"><label>{L.help}</label><textarea name="help" rows="4" placeholder={L.helpPh}></textarea></div>
   <input type="hidden" name="lang" value={lang} />
+  <input type="hidden" name="started" value="" />
+  <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="field ts" hidden></div>
   <div class="field"><label class="check"><input type="checkbox" name="docs" required /> <span>{L.docs} <a href={href('docs', lang)} target="_blank">{L.docsLink}</a>.</span></label></div>
   <div class="field"><label class="check"><input type="checkbox" name="consent" required /> <span>{L.consent} <a href={href('privacy', lang)} target="_blank">{L.policy}</a>.</span></label></div>
   <button class="btn btn-primary" type="submit">{L.send}</button>
@@ -39,7 +43,31 @@ const L = uk
 </form>
 
 <script>
-  document.querySelectorAll<HTMLFormElement>('form.join').forEach((f) => {
+  // Turnstile підключається, лише якщо в Cloudflare задано TURNSTILE_SITE_KEY.
+  let tsReady: Promise<void> | null = null;
+  function loadTurnstile() {
+    tsReady ??= new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true; s.onload = () => resolve(); s.onerror = () => reject();
+      document.head.appendChild(s);
+    });
+    return tsReady;
+  }
+  const forms = document.querySelectorAll<HTMLFormElement>('form.join');
+  if (forms.length) {
+    fetch('/api/join').then((r) => r.json()).then(async (cfg: { turnstileSiteKey?: string | null }) => {
+      if (!cfg.turnstileSiteKey) return;
+      await loadTurnstile();
+      forms.forEach((f) => {
+        const box = f.querySelector<HTMLDivElement>('.ts')!;
+        box.hidden = false;
+        (window as any).turnstile.render(box, { sitekey: cfg.turnstileSiteKey, language: f.querySelector<HTMLInputElement>('[name=lang]')!.value });
+      });
+    }).catch(() => {});
+  }
+  forms.forEach((f) => {
+    f.querySelector<HTMLInputElement>('[name=started]')!.value = String(Date.now());
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = f.querySelector('button')!;
@@ -56,6 +84,7 @@ const L = uk
       } catch {
         out.className = 'result err';
         out.textContent = f.dataset.err!;
+        (window as any).turnstile?.reset?.();
       }
       out.hidden = false; btn.disabled = false; btn.textContent = label;
     });
@@ -63,6 +92,7 @@ const L = uk
 </script>
 
 <style>
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   .result { margin-top: 16px; padding: 16px; border-radius: 10px; }
   .result.ok { background: #dffcf8; }
   .result.err { background: #ffecec; color: #8a1c1c; }

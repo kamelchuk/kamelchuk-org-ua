@@ -10,6 +10,8 @@ const s = t(lang);
 const fullTitle = title ? `${title} — ${s.leader}` : `${s.leader} — ${s.tagline}`;
 const desc = description ?? `${s.tagline}. ${s.role}.`;
 const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site).href;
+const ogImage = new URL('/images/og.jpg', Astro.site).href;
 ---
 <!doctype html>
 <html lang={lang === 'uk' ? 'uk' : 'en'}>
@@ -22,6 +24,16 @@ const path = Astro.url.pathname;
   <meta name="description" content={desc} />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={desc} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:locale" content={lang === 'uk' ? 'uk_UA' : 'en_GB'} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
   <link rel="alternate" hreflang={lang === 'uk' ? 'en' : 'uk'} href={alt} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,7 +54,7 @@ const path = Astro.url.pathname;
       <div class="actions">
         <a class="lang" href={alt} aria-label="Switch language">{s.langSwitch}</a>
         <a class="btn btn-primary cta" href={href('join', lang)}>{s.join}</a>
-        <button class="burger" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+        <button class="burger" id="burger" aria-label="Menu" aria-controls="nav">☰</button>
       </div>
     </div>
   </header>
@@ -74,6 +86,10 @@ const path = Astro.url.pathname;
   </footer>
 </body>
 </html>
+
+<script>
+  document.getElementById('burger')?.addEventListener('click', () => document.getElementById('nav')?.classList.toggle('open'));
+</script>
 
 <style>
   .site-header { position: sticky; top: 0; z-index: 50; background: rgba(35,37,43,.97); color: #fff; backdrop-filter: blur(6px); }
