@@ -18,7 +18,10 @@ const featured = [1, 5, 10, 13, 14, 16, 19, 21].map((i) => projects[i]);
 <Base lang={lang} alt={uk ? '/en/' : '/'}>
   <section class="hero"><div class="wrap hero-in">
     <div class="hero-text">
-      <div class="eyebrow">{uk ? 'Команда Юрія Камельчука · Українська Нація' : 'Yurii Kamelchuk’s team · Ukrainian Nation'}</div>
+      <div class="eyebrow">{s.movement}</div>
+      <ul class="motto" aria-label={uk ? 'Гасло руху' : 'Movement motto'}>
+        {s.motto.map((w) => <li>{w}</li>)}
+      </ul>
       <h1>{uk ? 'Збираємо команду для оновлення України' : 'Building a team to renew Ukraine'}</h1>
       <p class="hero-lead">{uk
         ? 'Юрій Камельчук — політик сильної держави, який пояснює складну політику просто, має парламентський і міжнародний досвід та збирає команду для оновлення України.'
@@ -116,6 +119,10 @@ const featured = [1, 5, 10, 13, 14, 16, 19, 21].map((i) => projects[i]);
 </Base>
 
 <style>
+  .motto { list-style: none; padding: 0; margin: 14px 0 22px; display: flex; flex-wrap: wrap; gap: 6px 0; font-family: var(--font-head); font-weight: 700; font-size: clamp(1.05rem, 2.2vw, 1.4rem); letter-spacing: .04em; text-transform: uppercase; }
+  .motto li { display: flex; align-items: center; }
+  .motto li:not(:last-child)::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin: 0 14px; }
+  .hero .eyebrow { color: var(--accent); }
   .hero { color: #fff; background: radial-gradient(1200px 500px at 85% 0%, rgba(0,197,181,.18), transparent 60%), #23252b; overflow: hidden; }
   .hero-in { display: grid; grid-template-columns: 1.25fr .75fr; align-items: end; gap: 40px; min-height: 560px; padding-top: 56px; }
   .hero-text { padding-bottom: 72px; }

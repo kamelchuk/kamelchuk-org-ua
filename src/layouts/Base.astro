@@ -7,8 +7,8 @@ import { t, href, nav } from '../i18n';
 interface Props { lang: Lang; title?: string; description?: string; alt: string }
 const { lang, title, description, alt } = Astro.props;
 const s = t(lang);
-const fullTitle = title ? `${title} — ${s.leader}` : `${s.leader} — ${s.tagline}`;
-const desc = description ?? `${s.tagline}. ${s.role}.`;
+const fullTitle = title ? `${title} — ${s.leader}` : `${s.movement} — ${s.motto.join(', ')}`;
+const desc = description ?? `${s.movement}: ${s.motto.join(', ').toLowerCase()}. ${s.tagline}. ${s.role}.`;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site).href;
 const ogImage = new URL('/images/og.jpg', Astro.site).href;
@@ -44,7 +44,7 @@ const ogImage = new URL('/images/og.jpg', Astro.site).href;
     <div class="wrap bar">
       <a class="logo" href={href('home', lang)}>
         <strong>{s.leader}</strong>
-        <span>{s.tagline}</span>
+        <span>{s.motto.join(' · ')}</span>
       </a>
       <nav class="nav" id="nav">
         {nav.map((k) => (
@@ -64,8 +64,8 @@ const ogImage = new URL('/images/og.jpg', Astro.site).href;
   <footer class="site-footer">
     <div class="wrap fgrid">
       <div>
-        <strong class="fname">{s.leader}</strong>
-        <p class="muted-l">{s.tagline}</p>
+        <strong class="fname">{s.movement}</strong>
+        <p class="fmotto">{s.motto.join(' · ')}</p>
         <p><a href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
         <p class="muted-l">{s.footerNote}</p>
         <p><a href={contacts.personalSite} target="_blank" rel="noopener">kamelchuk.org ↗</a> · <a href={contacts.partySite} target="_blank" rel="noopener">uanation.org ↗</a></p>
@@ -121,6 +121,7 @@ const ogImage = new URL('/images/og.jpg', Astro.site).href;
   .site-footer li { margin-bottom: 6px; }
   .site-footer a { color: rgba(255,255,255,.8); text-decoration: none; }
   .site-footer a:hover { color: #fff; }
+  .fmotto { font-family: var(--font-head); font-weight: 600; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: .4em 0 .8em; }
   .muted-l { color: rgba(255,255,255,.55); margin: .3em 0; }
   .fbottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid rgba(255,255,255,.1); margin-top: 40px; padding-top: 20px; font-size: .85rem; color: rgba(255,255,255,.5); }
 </style>
